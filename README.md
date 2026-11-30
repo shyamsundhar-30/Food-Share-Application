@@ -24,6 +24,13 @@ Requirements: Node.js 18+, MongoDB Community or MongoDB Atlas.
    ```
 5. Open the frontend at http://localhost:5173. API health check: http://localhost:5000/api/health.
 
+## Seed sample data (optional)
+To create three demo accounts (donor, verified NGO and volunteer) plus example food listings, set `DEMO_PASSWORD` to a password of at least eight characters in `server/.env`, then run:
+```bash
+npm --prefix server run seed:demo
+```
+Demo emails: `donor@foodshare.demo`, `ngo@foodshare.demo`, and `volunteer@foodshare.demo`. All three use the `DEMO_PASSWORD` you configured. Use only in a development database; do not seed demo accounts into a public production database.
+
 ## Create the first coordinator (admin)
 Admin accounts cannot be created through public registration. In `server/.env`, temporarily set:
 ```env
