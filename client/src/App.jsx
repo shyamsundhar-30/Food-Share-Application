@@ -9,7 +9,7 @@ function Auth({mode,setUser,notify}){const[form,setForm]=useState({name:'',email
 function Dashboard({user,notify}){
  const [donations,setDonations]=useState([]),[requests,setRequests]=useState([]),[stats,setStats]=useState({}),[show,setShow]=useState(false),[complaint,setComplaint]=useState({subject:'',description:''});
  const [volunteerStats,setVolunteerStats]=useState({});const [form,setForm]=useState({foodName:'',category:'Cooked Food',quantityKg:'',servings:'',preparedAt:'',expiresAt:'',pickupAddress:user.address||'',instructions:'',safetyConfirmed:false});
- const refresh=()=>{http.get('/donations/stats/summary').then(x=>setStats(x.data)).catch(()=>{});http.get(user.role==='donor'?'/donations/mine':'/donations/requests/mine').then(x=>user.role==='donor'?setDonations(x.data):setRequests(x.data)).catch(()=>{});};
+ const refresh=()=>{http.get('/donations/stats/summary').then(x=>setStats(x.data)).catch(()=>{});http.get(user.role==='donor'?'/donations/mine':'/donations/requests/mine').then(x=>user.role==='donor'?setDonations(x.data):setRequests(x.data)).catch(()=>{});if(user.role==='volunteer')http.get('/donations/volunteer/stats').then(x=>setVolunteerStats(x.data)).catch(()=>{});};
  useEffect(()=>{refresh()},[]);
  if(user.role==='admin')return <AdminDashboard notify={notify}/>;
  const submit=async e=>{e.preventDefault();try{const fd=new FormData();Object.entries(form).forEach(([k,v])=>fd.append(k,v));await http.post('/donations',fd);notify('Donation published');setShow(false);refresh();}catch(e){notify(e.response?.data?.message||'Could not publish donation')}};
