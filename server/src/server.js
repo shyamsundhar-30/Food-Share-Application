@@ -1,0 +1,21 @@
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import morgan from 'morgan';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import authRoutes from './routes/auth.js';
+import donationRoutes from './routes/donations.js';
+
+dotenv.config();
+const app=express();
+const __dirname=path.dirname(fileURLToPath(import.meta.url));
+app.use(cors({origin:process.env.CLIENT_URL||true}));
+app.use(express.json({limit:'2mb'})); app.use(morgan('dev'));
+app.use('/uploads',express.static(path.resolve(__dirname,'../uploads')));
+app.get('/api/health',(_,res)=>res.json({status:'ok',service:'FoodShare API'}));
+app.use('/api/auth',authRoutes); app.use('/api/donations',donationRoutes);
+app.use((err,req,res,next)=>{console.error(err);res.status(err.status||500).json({message:err.message||'Server error'});});
+const port=process.env.PORT||5000;
+mongoose.connect(process.env.MONGO_URI||'mongodb://127.0.0.1:27017/foodshare').then(()=>app.listen(port,()=>console.log('FoodShare API running on '+port))).catch(e=>{console.error('MongoDB connection failed:',e.message);process.exit(1);});
